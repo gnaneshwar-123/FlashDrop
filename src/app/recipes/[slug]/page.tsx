@@ -23,13 +23,13 @@ export default async function RecipePage({ params }: { params: Promise<{ slug: s
       <span className="chip">🌶 {recipe.spiceLevel}/5</span>
     </div>
     <h2>Ingredients</h2>
-    {recipe.ingredients.map(i => <div key={i.id} className="card"><div className="pad">
+    {recipe.ingredients.map((i: any) => <div key={i.id} className="card"><div className="pad">
       <b>{i.ingredient.name}</b> — {i.quantity} {i.ingredient.unit}
       {i.note && <div className="muted">{i.note}</div>}
       {i.substitution && <div className="muted">Substitute: {i.substitution}</div>}
     </div></div>)}
     <h2>Cooking Steps</h2>
-    {recipe.steps.map(s => <div key={s.id} className="card"><div className="pad">
+    {recipe.steps.map((s: any) => <div key={s.id} className="card"><div className="pad">
       <b>{String(s.position).padStart(2,"0")} · {s.title}</b>
       <p className="muted">{s.body}</p>
       {s.timerSeconds && <span className="chip">⏲ {Math.round(s.timerSeconds/60)} min timer</span>}
