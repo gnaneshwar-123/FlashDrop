@@ -7,5 +7,5 @@ export default async function Feed() {
     orderBy: { createdAt: "desc" }, take: 30,
     select: { id: true, slug: true, title: true, description: true, cuisine: true, videoUrl: true, prepMinutes: true, cookMinutes: true, spiceLevel: true },
   });
-  return <ReelFeed reels={reels.map(r => ({ ...r, videoUrl: r.videoUrl! }))} />;
+  return <ReelFeed reels={reels.map((r: any) => ({ ...r, videoUrl: r.videoUrl! }))} />;
 }
