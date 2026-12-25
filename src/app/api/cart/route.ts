@@ -16,10 +16,10 @@ export async function GET(req: Request) {
   const user = await requireUser(req);
   if (!user) return NextResponse.json({ error: "Login required" }, { status: 401 });
   const cart = await prisma.cart.findUnique({ where: { userId: user.id }, include: { items: true } });
-  const items = await Promise.all((cart?.items ?? []).map(async i => ({
+  const items = await Promise.all((cart?.items ?? []).map(async (i: any) => ({
     ...i, title: (await prisma.recipe.findUnique({ where: { id: i.recipeId }, select: { title: true } }))?.title ?? "Recipe",
   })));
-  return NextResponse.json({ items, subtotalPaise: items.reduce((s, i) => s + i.kitPricePaise * i.quantity, 0) });
+  return NextResponse.json({ items, subtotalPaise: items.reduce((s: any, i: any) => s + i.kitPricePaise * i.quantity, 0) });
 }
 export async function DELETE(req: Request) {
   const user = await requireUser(req);
