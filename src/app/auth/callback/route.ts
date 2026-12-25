@@ -11,7 +11,7 @@ export async function GET(request: Request) {
       process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
       { cookies: {
         getAll: () => cookieStore.getAll(),
-        setAll: (list) => list.forEach(({ name, value, options }) => cookieStore.set(name, value, options)),
+        setAll: (list: { name: string; value: string; options?: Record<string, unknown> }[]) => list.forEach(({ name, value, options }) => cookieStore.set(name, value, options)),
       } }
     );
     const { error } = await supabase.auth.exchangeCodeForSession(code);
