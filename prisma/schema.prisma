@@ -1,105 +1,262 @@
-generator client { provider = "prisma-client-js" }
-datasource db { provider = "postgresql"; url = env("DATABASE_URL"); directUrl = env("DIRECT_URL") }
-
-enum Role { CUSTOMER ADMIN }
-enum OrderStatus { PLACED PAYMENT_PENDING PAYMENT_CONFIRMED ACCEPTED PREPARING OUT_FOR_DELIVERY DELIVERED CANCELLED }
-enum PaymentStatus { PENDING SUCCESS FAILED REFUNDED }
-enum PaymentMethod { COD UPI CARD NETBANKING WALLET }
-
+generator client {
+provider = "prisma-client-js"
+}
+datasource db {
+provider = "postgresql"
+url = env("DATABASE_URL")
+directUrl = env("DIRECT_URL")
+}
+enum Role {
+CUSTOMER
+ADMIN
+}
+enum OrderStatus {
+PLACED
+PAYMENT_PENDING
+PAYMENT_CONFIRMED
+ACCEPTED
+PREPARING
+OUT_FOR_DELIVERY
+DELIVERED
+CANCELLED
+}
+enum PaymentStatus {
+PENDING
+SUCCESS
+FAILED
+REFUNDED
+}
+enum PaymentMethod {
+COD
+UPI
+CARD
+NETBANKING
+WALLET
+}
 model User {
-  id String @id @default(cuid())
-  email String @unique
-  name String?
-  phone String?
-  role Role @default(CUSTOMER)
-  addresses Address[]
-  pantry PantryItem[]
-  cart Cart?
-  orders Order[]
-  likes Like[]; saves Save[]; comments Comment[]
-  following Follow[] @relation("follower"); followers Follow[] @relation("following")
-  notifications Notification[]
-  createdAt DateTime @default(now()); updatedAt DateTime @updatedAt
+id String @id @default(cuid())
+email String @unique
+name String?
+phone String?
+role Role @default(CUSTOMER)
+addresses Address[]
+pantry PantryItem[]
+cart Cart?
+orders Order[]
+likes Like[]
+saves Save[]
+comments Comment[]
+following Follow[] @relation("follower")
+followers Follow[] @relation("following")
+notifications Notification[]
+createdAt DateTime @default(now())
+updatedAt DateTime @updatedAt
 }
 model Address {
-  id String @id @default(cuid()); userId String; user User @relation(fields:[userId],references:[id],onDelete:Cascade)
-  line1 String; line2 String?; city String; state String; pinCode String; isDefault Boolean @default(false)
+id String @id @default(cuid())
+userId String
+user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+line1 String
+line2 String?
+city String
+state String
+pinCode String
+isDefault Boolean @default(false)
 }
 model Recipe {
-  id String @id @default(cuid()); slug String @unique; title String; description String
-  cuisine String; imageUrl String?; videoUrl String?
-  prepMinutes Int; cookMinutes Int; servings Int; difficulty String; spiceLevel Int @default(0)
-  allergens String[]; dietary String[]; published Boolean @default(false)
-  ingredients RecipeIngredient[]; steps RecipeStep[]
-  likes Like[]; saves Save[]; comments Comment[]
-  createdAt DateTime @default(now()); updatedAt DateTime @updatedAt
+id String @id @default(cuid())
+slug String @unique
+title String
+description String
+cuisine String
+imageUrl String?
+videoUrl String?
+prepMinutes Int
+cookMinutes Int
+servings Int
+difficulty String
+spiceLevel Int @default(0)
+allergens String[]
+dietary String[]
+published Boolean @default(false)
+ingredients RecipeIngredient[]
+steps RecipeStep[]
+likes Like[]
+saves Save[]
+comments Comment[]
+createdAt DateTime @default(now())
+updatedAt DateTime @updatedAt
 }
 model Ingredient {
-  id String @id @default(cuid()); name String @unique; unit String
-  product Product?; recipeItems RecipeIngredient[]; pantry PantryItem[]
+id String @id @default(cuid())
+name String @unique
+unit String
+product Product?
+recipeItems RecipeIngredient[]
+pantry PantryItem[]
 }
 model RecipeIngredient {
-  id String @id @default(cuid()); recipeId String; recipe Recipe @relation(fields:[recipeId],references:[id],onDelete:Cascade)
-  ingredientId String; ingredient Ingredient @relation(fields:[ingredientId],references:[id])
-  quantity Float; note String?; substitution String?
-  @@unique([recipeId, ingredientId])
+id String @id @default(cuid())
+recipeId String
+recipe Recipe @relation(fields:[recipeId],references:[id],onDelete:Cascade)
+ingredientId String
+ingredient Ingredient @relation(fields:[ingredientId],references:[id])
+quantity Float
+note String?
+substitution String?
+@@unique([recipeId, ingredientId])
 }
 model RecipeStep {
-  id String @id @default(cuid()); recipeId String; recipe Recipe @relation(fields:[recipeId],references:[id],onDelete:Cascade)
-  position Int; title String; body String; timerSeconds Int?
-  @@unique([recipeId, position])
+id String @id @default(cuid())
+recipeId String
+recipe Recipe @relation(fields:[recipeId],references:[id],onDelete:Cascade)
+position Int
+title String
+body String
+timerSeconds Int?
+@@unique([recipeId, position])
 }
 model Product {
-  id String @id @default(cuid()); ingredientId String @unique; ingredient Ingredient @relation(fields:[ingredientId],references:[id])
-  packSize Float; packUnit String; pricePaise Int; stockPacks Int @default(0); active Boolean @default(true)
-  stockMoves StockTransaction[]
+id String @id @default(cuid())
+ingredientId String @unique
+ingredient Ingredient @relation(fields:[ingredientId],references:[id])
+packSize Float
+packUnit String
+pricePaise Int
+stockPacks Int @default(0)
+active Boolean @default(true)
+stockMoves StockTransaction[]
 }
 model StockTransaction {
-  id String @id @default(cuid()); productId String; product Product @relation(fields:[productId],references:[id])
-  deltaPacks Int; reason String; createdAt DateTime @default(now())
+id String @id @default(cuid())
+productId String
+product Product @relation(fields:[productId],references:[id])
+deltaPacks Int
+reason String
+createdAt DateTime @default(now())
 }
 model PantryItem {
-  id String @id @default(cuid()); userId String; user User @relation(fields:[userId],references:[id],onDelete:Cascade)
-  ingredientId String; ingredient Ingredient @relation(fields:[ingredientId],references:[id])
-  @@unique([userId, ingredientId])
+id String @id @default(cuid())
+userId String
+user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+ingredientId String
+ingredient Ingredient @relation(fields:[ingredientId],references:[id])
+@@unique([userId, ingredientId])
 }
 model Cart {
-  id String @id @default(cuid()); userId String @unique; user User @relation(fields:[userId],references:[id],onDelete:Cascade)
-  items CartItem[]; updatedAt DateTime @updatedAt
+id String @id @default(cuid())
+userId String @unique
+user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+items CartItem[]
+updatedAt DateTime @updatedAt
 }
 model CartItem {
-  id String @id @default(cuid()); cartId String; cart Cart @relation(fields:[cartId],references:[id],onDelete:Cascade)
-  recipeId String; servings Int @default(2); excludedIngredientIds String[]
-  kitPricePaise Int; quantity Int @default(1)
+id String @id @default(cuid())
+cartId String
+cart Cart @relation(fields:[cartId],references:[id],onDelete:Cascade)
+recipeId String
+servings Int @default(2)
+excludedIngredientIds String[]
+kitPricePaise Int
+quantity Int @default(1)
 }
 model Order {
-  id String @id @default(cuid()); userId String; user User @relation(fields:[userId],references:[id])
-  addressId String; status OrderStatus @default(PLACED)
-  subtotalPaise Int; deliveryFeePaise Int; discountPaise Int @default(0); totalPaise Int
-  promoCode String?; deliverySlot String?
-  items OrderItem[]; payments Payment[]; delivery Delivery?
-  createdAt DateTime @default(now()); updatedAt DateTime @updatedAt
+id String @id @default(cuid())
+userId String
+user User @relation(fields:[userId],references:[id])
+addressId String
+status OrderStatus @default(PLACED)
+subtotalPaise Int
+deliveryFeePaise Int
+discountPaise Int @default(0)
+totalPaise Int
+promoCode String?
+deliverySlot String?
+items OrderItem[]
+payments Payment[]
+delivery Delivery?
+createdAt DateTime @default(now())
+updatedAt DateTime @updatedAt
 }
 model OrderItem {
-  id String @id @default(cuid()); orderId String; order Order @relation(fields:[orderId],references:[id],onDelete:Cascade)
-  recipeId String; titleSnapshot String; servings Int; quantity Int; unitPricePaise Int
-  includedIngredients Json
+id String @id @default(cuid())
+orderId String
+order Order @relation(fields:[orderId],references:[id],onDelete:Cascade)
+recipeId String
+titleSnapshot String
+servings Int
+quantity Int
+unitPricePaise Int
+includedIngredients Json
 }
 model Payment {
-  id String @id @default(cuid()); orderId String; order Order @relation(fields:[orderId],references:[id])
-  method PaymentMethod; status PaymentStatus @default(PENDING); amountPaise Int
-  gateway String?; gatewayPaymentId String? @unique; webhookVerified Boolean @default(false)
-  createdAt DateTime @default(now()); updatedAt DateTime @updatedAt
+id String @id @default(cuid())
+orderId String
+order Order @relation(fields:[orderId],references:[id])
+method PaymentMethod
+status PaymentStatus @default(PENDING)
+amountPaise Int
+gateway String?
+gatewayPaymentId String? @unique
+webhookVerified Boolean @default(false)
+createdAt DateTime @default(now())
+updatedAt DateTime @updatedAt
 }
 model Delivery {
-  id String @id @default(cuid()); orderId String @unique; order Order @relation(fields:[orderId],references:[id])
-  courier String?; trackingId String?; dispatchedAt DateTime?; deliveredAt DateTime?
+id String @id @default(cuid())
+orderId String @unique
+order Order @relation(fields:[orderId],references:[id])
+courier String?
+trackingId String?
+dispatchedAt DateTime?
+deliveredAt DateTime?
 }
 model PromoCode {
-  id String @id @default(cuid()); code String @unique; percentOff Int; active Boolean @default(true); expiresAt DateTime?
+id String @id @default(cuid())
+code String @unique
+percentOff Int
+active Boolean @default(true)
+expiresAt DateTime?
 }
-model Like { id String @id @default(cuid()); userId String; user User @relation(fields:[userId],references:[id],onDelete:Cascade); recipeId String; recipe Recipe @relation(fields:[recipeId],references:[id],onDelete:Cascade); @@unique([userId,recipeId]) }
-model Save { id String @id @default(cuid()); userId String; user User @relation(fields:[userId],references:[id],onDelete:Cascade); recipeId String; recipe Recipe @relation(fields:[recipeId],references:[id],onDelete:Cascade); @@unique([userId,recipeId]) }
-model Comment { id String @id @default(cuid()); userId String; user User @relation(fields:[userId],references:[id],onDelete:Cascade); recipeId String; recipe Recipe @relation(fields:[recipeId],references:[id],onDelete:Cascade); body String; createdAt DateTime @default(now()) }
-model Follow { id String @id @default(cuid()); followerId String; follower User @relation("follower",fields:[followerId],references:[id],onDelete:Cascade); followingId String; following User @relation("following",fields:[followingId],references:[id],onDelete:Cascade); @@unique([followerId,followingId]) }
-model Notification { id String @id @default(cuid()); userId String; user User @relation(fields:[userId],references:[id],onDelete:Cascade); title String; body String; read Boolean @default(false); createdAt DateTime @default(now()) }
+model Like {
+id String @id @default(cuid())
+userId String
+user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+recipeId String
+recipe Recipe @relation(fields:[recipeId],references:[id],onDelete:Cascade)
+@@unique([userId,recipeId])
+}
+model Save {
+id String @id @default(cuid())
+userId String
+user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+recipeId String
+recipe Recipe @relation(fields:[recipeId],references:[id],onDelete:Cascade)
+@@unique([userId,recipeId])
+}
+model Comment {
+id String @id @default(cuid())
+userId String
+user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+recipeId String
+recipe Recipe @relation(fields:[recipeId],references:[id],onDelete:Cascade)
+body String
+createdAt DateTime @default(now())
+}
+model Follow {
+id String @id @default(cuid())
+followerId String
+follower User @relation("follower",fields:[followerId],references:[id],onDelete:Cascade)
+followingId String
+following User @relation("following",fields:[followingId],references:[id],onDelete:Cascade)
+@@unique([followerId,followingId])
+}
+model Notification {
+id String @id @default(cuid())
+userId String
+user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+title String
+body String
+read Boolean @default(false)
+createdAt DateTime @default(now())
+}
