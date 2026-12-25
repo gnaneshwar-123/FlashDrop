@@ -10,7 +10,7 @@ export default function KitBuilder({ title, recipeId, items }: { title: string; 
     return { ...i, need, packs, total: packs * i.pricePaise, out: packs > i.stockPacks };
   });
   const buy = lines.filter((l) => !owned[l.id]);
-  const total = useMemo(() => buy.reduce((s, l) => s + l.total, 0), [buy]);
+  const total = useMemo(() => buy.reduce((s: any, l: any) => s + l.total, 0), [buy]);
   return <main className="wrap">
     <a href="/feed">← Reels</a>
     <h1 className="h">{title}</h1>
@@ -33,7 +33,7 @@ export default function KitBuilder({ title, recipeId, items }: { title: string; 
       const t = (await supabaseBrowser().auth.getSession()).data.session?.access_token;
       if (!t) { location.href = "/login"; return; }
       const r = await fetch("/api/cart", { method: "POST", headers: { Authorization: `Bearer ${t}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ recipeId, servings, excludedIngredientIds: lines.filter(l => owned[l.id]).map(l => l.id) }) });
+        body: JSON.stringify({ recipeId, servings, excludedIngredientIds: lines.filter((l: any) => owned[l.id]).map((l: any) => l.id) }) });
       const d = await r.json();
       if (d.error) alert(d.error); else location.href = "/cart";
     }}>Add Kit to Cart</button>

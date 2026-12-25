@@ -7,7 +7,7 @@ export default async function Pantry({ params }: { params: Promise<{ slug: strin
   const recipe = await prisma.recipe.findFirst({ where: { slug, published: true },
     include: { ingredients: { include: { ingredient: { include: { products: { where: { active: true }, take: 1 } } } } } } });
   if (!recipe) notFound();
-  const items = recipe.ingredients.flatMap((ri) => {
+  const items = recipe.ingredients.flatMap((ri: any) => {
     const p = ri.ingredient.products[0];
     return p ? [{ id: ri.ingredient.id, name: ri.ingredient.name, quantity: ri.quantity, unit: ri.ingredient.unit,
       packSize: p.packSize, packUnit: p.packUnit, pricePaise: p.pricePaise, stockPacks: p.stockPacks }] : [];
