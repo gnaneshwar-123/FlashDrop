@@ -5,10 +5,10 @@ export const dynamic = "force-dynamic";
 export default async function Pantry({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const recipe = await prisma.recipe.findFirst({ where: { slug, published: true },
-    include: { ingredients: { include: { ingredient: { include: { products: { where: { active: true }, take: 1 } } } } } } });
+    include: { ingredients: { include: { ingredient: { include: { product: true } } } } } });
   if (!recipe) notFound();
   const items = recipe.ingredients.flatMap((ri: any) => {
-    const p = ri.ingredient.products[0];
+    const p = ri.ingredient.product?.active ? ri.ingredient.product : null;
     return p ? [{ id: ri.ingredient.id, name: ri.ingredient.name, quantity: ri.quantity, unit: ri.ingredient.unit,
       packSize: p.packSize, packUnit: p.packUnit, pricePaise: p.pricePaise, stockPacks: p.stockPacks }] : [];
   });
