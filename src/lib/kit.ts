@@ -3,7 +3,7 @@ export async function priceKit(recipeId: string, servings: number, excluded: str
   const recipe = await prisma.recipe.findFirst({ where: { id: recipeId, published: true },
     include: { ingredients: { include: { ingredient: { include: { product: true } } } } } });
   if (!recipe) throw new Error("Recipe not found");
-  const lines = recipe.ingredients.filter(ri => !excluded.includes(ri.ingredientId)).map(ri => {
+  const lines = recipe.ingredients.filter((ri: any) => !excluded.includes(ri.ingredientId)).map((ri: any) => {
     const p = ri.ingredient.product;
     if (!p || !p.active) throw new Error(`${ri.ingredient.name} is unavailable`);
     const need = ri.quantity * servings / recipe.servings;
@@ -11,7 +11,7 @@ export async function priceKit(recipeId: string, servings: number, excluded: str
     if (packs > p.stockPacks) throw new Error(`${ri.ingredient.name} is out of stock`);
     return { ingredientId: ri.ingredientId, name: ri.ingredient.name, productId: p.id, packs, pricePaise: packs * p.pricePaise };
   });
-  return { recipe, lines, totalPaise: lines.reduce((s, l) => s + l.pricePaise, 0) };
+  return { recipe, lines, totalPaise: lines.reduce((s: any, l: any) => s + l.pricePaise, 0) };
 }
 export async function requireUser(req: Request) {
   const token = req.headers.get("authorization")?.replace("Bearer ", "");
