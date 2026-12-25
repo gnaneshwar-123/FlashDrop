@@ -12,10 +12,10 @@ export async function POST(req: Request) {
   const cart = await prisma.cart.findUnique({ where: { userId: user.id }, include: { items: true } });
   if (!cart?.items.length) return NextResponse.json({ error: "Cart is empty" }, { status: 400 });
   try {
-    const kits = await Promise.all(cart.items.map(i => priceKit(i.recipeId, i.servings, i.excludedIngredientIds)));
-    const subtotal = kits.reduce((s, k, idx) => s + k.totalPaise * cart.items[idx].quantity, 0);
+    const kits = await Promise.all(cart.items.map((i: any) => priceKit(i.recipeId, i.servings, i.excludedIngredientIds)));
+    const subtotal = kits.reduce((s: any, k: any, idx: any) => s + k.totalPaise * cart.items[idx].quantity, 0);
     const delivery = subtotal >= FREE_ABOVE ? 0 : DELIVERY_FEE;
-    const order = await prisma.$transaction(async tx => {
+    const order = await prisma.$transaction(async (tx: any) => {
       const addr = await tx.address.create({ data: { userId: user.id, ...address } });
       const o = await tx.order.create({ data: { userId: user.id, addressId: addr.id, status: "PLACED",
         subtotalPaise: subtotal, deliveryFeePaise: delivery, totalPaise: subtotal + delivery } });
