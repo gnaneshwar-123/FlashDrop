@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { supabaseBrowser } from "@/lib/supabase-browser";
 import { useLang } from "@/components/Chrome";
 import { STR } from "@/lib/i18n";
+import MapEmbed from "@/components/MapEmbed";
 type Item = { id: string; title: string; servings: number; quantity: number; kitPricePaise: number };
 export default function Cart() {
   const [items, setItems] = useState<Item[]>([]); const [msg, setMsg] = useState("Loading…");
@@ -69,9 +70,12 @@ export default function Cart() {
         style={{width:"100%",margin:"10px 0 4px",background:"#2a1608",color:"#ff8a3d",border:"1px solid #ff5a1f"}}>
         {locating ? t.locating : t.useMyLocation}</button>
       {locMsg && !locating && <p className="muted">{locMsg}</p>}
-      {coords && <p className="muted">{t.locationDetected}: {coords.lat}, {coords.lng} ·{" "}
-        <a href={`https://www.google.com/maps?q=${coords.lat},${coords.lng}`} target="_blank"
-          rel="noopener noreferrer" style={{color:"#ff8a3d",fontWeight:700}}>{t.openInMaps}</a></p>}
+      {coords && <>
+        <MapEmbed lat={coords.lat} lng={coords.lng} height={240} />
+        <p className="muted">{t.locationDetected}: {coords.lat}, {coords.lng} ·{" "}
+          <a href={`https://www.google.com/maps?q=${coords.lat},${coords.lng}`} target="_blank"
+            rel="noopener noreferrer" style={{color:"#ff8a3d",fontWeight:700}}>{t.openInMaps}</a></p>
+      </>}
       {(["line1", "city", "state", "pinCode"] as const).map((k) =>
         <input key={k} className="input" placeholder={k === "pinCode" ? "PIN code" : k} value={form[k]}
           onChange={e => setForm({ ...form, [k]: e.target.value })} />)}
