@@ -12,7 +12,7 @@ export function useLang(): [Lang, (l: Lang) => void] {
 export function Header() {
   const [lang, setLang] = useLang();
   return <header className="fd-header">
-    <a href="/" className="fd-logo"><span className="fd-truck">🚚</span><span>FLASH<b>DROP</b><small>{STR[lang].tagline}</small></span></a>
+    <a href="/" className="fd-logo"><img src="/logo.webp" alt="FlashDrop logo" width={42} height={42} style={{borderRadius:10}} /><span>FLASH<b>DROP</b><small>{STR[lang].tagline}</small></span></a>
     <select aria-label="Language" className="fd-lang" value={lang} onChange={(e) => setLang(e.target.value as Lang)}>
       {LANGS.map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
     </select>
