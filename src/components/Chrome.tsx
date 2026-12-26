@@ -20,7 +20,7 @@ export function Header() {
 }
 export function BottomNav({ active }: { active: string }) {
   const [lang] = useLang(); const t = STR[lang];
-  const items = [["home","/","🏠",t.home],["reels","/feed","🎬",t.reels],["cart","/cart","🛒",t.cart],["profile","/profile","👤",t.profile]] as const;
+  const items = [["home","/","🏠",t.home],["reels","/feed","🎬",t.reels],["cart","/cart","🛒",t.cart],["profile","/profile","👨‍🍳",t.profile]] as const;
   return <nav className="nav">{items.map(([k,href,icon,label]) =>
     <a key={k} href={href} className={active===k?"nav-on":""}><span>{icon}</span><small>{label}</small></a>)}</nav>;
 }
