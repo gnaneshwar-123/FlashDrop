@@ -37,6 +37,6 @@ export default function KitBuilder({ title, recipeId, items }: { title: string; 
       const d = await r.json();
       if (d.error) alert(d.error); else location.href = "/cart";
     }}>Add Kit to Cart</button>
-    <nav className="nav"><a href="/">🏠</a><a href="/feed">🎬</a><a href="/cart">🛒</a><a href="/admin">📊</a></nav>
+    <nav className="nav"><a href="/">🏠<small>Home</small></a><a href="/feed">🎬<small>Reels</small></a><a href="/cart">🛒<small>Cart</small></a><a href="/profile">👤<small>Profile</small></a></nav>
   </main>;
 }
