@@ -11,19 +11,12 @@ export function useLang(): [Lang, (l: Lang) => void] {
 }
 export function Header() {
   const [lang, setLang] = useLang();
-  const [mapsUrl, setMapsUrl] = useState("https://www.google.com/maps/search/?api=1&query=restaurants+near+me");
-  useEffect(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem("fd-location") || "null");
-      if (saved?.lat != null && saved?.lng != null)
-        setMapsUrl(`https://www.google.com/maps?q=${saved.lat},${saved.lng}`);
-    } catch {}
-  }, []);
+
   return <header className="fd-header">
     <a href="/" className="fd-logo"><img src="/logo.webp" alt="FlashDrop logo" width={42} height={42} style={{borderRadius:10}} /><span>FLASH<b>DROP</b><small>{STR[lang].tagline}</small></span></a>
     <span style={{display:"flex",gap:8,alignItems:"center"}}>
-      <a href={mapsUrl} target="_blank" rel="noopener noreferrer" className="fd-lang"
-        style={{textDecoration:"none",whiteSpace:"nowrap"}} aria-label={STR[lang].openInMaps}>{STR[lang].deliverTo}</a>
+      <a href="/map" className="fd-lang"
+        style={{textDecoration:"none",whiteSpace:"nowrap"}} aria-label={STR[lang].deliverTo}>{STR[lang].deliverTo}</a>
       <select aria-label="Language" className="fd-lang" value={lang} onChange={(e) => setLang(e.target.value as Lang)}>
         {LANGS.map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
       </select>
