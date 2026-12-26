@@ -1,13 +1,33 @@
 "use client";
 import { useEffect, useState } from "react";
 import { supabaseBrowser } from "@/lib/supabase-browser";
+import { useLang } from "@/components/Chrome";
+import { STR } from "@/lib/i18n";
 type Item = { id: string; title: string; servings: number; quantity: number; kitPricePaise: number };
 export default function Cart() {
   const [items, setItems] = useState<Item[]>([]); const [msg, setMsg] = useState("Loading…");
   const [form, setForm] = useState({ line1: "", city: "", state: "", pinCode: "" });
   const [promo, setPromo] = useState(""); const [applied, setApplied] = useState("");
   const [addresses, setAddresses] = useState<any[]>([]);
-  useEffect(() => { try { setAddresses(JSON.parse(localStorage.getItem("fd-addresses") || "[]")); } catch {} }, []);
+  const [lang] = useLang(); const t = STR[lang];
+  const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
+  const [locMsg, setLocMsg] = useState(""); const [locating, setLocating] = useState(false);
+  useEffect(() => { try { setAddresses(JSON.parse(localStorage.getItem("fd-addresses") || "[]"));
+    const saved = JSON.parse(localStorage.getItem("fd-location") || "null");
+    if (saved?.lat != null && saved?.lng != null) setCoords(saved); } catch {} }, []);
+  function useMyLocation() {
+    if (!navigator.geolocation) { setLocMsg(t.locationUnsupported); return; }
+    setLocating(true); setLocMsg(t.locating);
+    navigator.geolocation.getCurrentPosition((pos) => {
+      const lat = Number(pos.coords.latitude.toFixed(6)), lng = Number(pos.coords.longitude.toFixed(6));
+      setCoords({ lat, lng }); setLocating(false); setLocMsg("");
+      try { localStorage.setItem("fd-location", JSON.stringify({ lat, lng })); } catch {}
+      const pin = `📍 ${lat},${lng}`;
+      setForm((f) => f.line1.includes(pin) ? f
+        : { ...f, line1: f.line1 ? `${f.line1} (${pin})` : pin });
+    }, () => { setLocating(false); setLocMsg(t.locationDenied); },
+    { enableHighAccuracy: true, timeout: 10000 });
+  }
   async function token() { return (await supabaseBrowser().auth.getSession()).data.session?.access_token; }
   async function load() {
     const t = await token(); if (!t) { setMsg("Please login first."); return; }
@@ -45,6 +65,13 @@ export default function Cart() {
       {!!addresses.length && <><h3>Saved addresses (this device)</h3>
         {addresses.map((a: any, idx: number) => <button key={idx} className="chip" onClick={() => setForm(a)}>
           {a.line1}, {a.city} {a.pinCode}</button>)}</>}
+      <button className="btn2" onClick={useMyLocation} disabled={locating}
+        style={{width:"100%",margin:"10px 0 4px",background:"#2a1608",color:"#ff8a3d",border:"1px solid #ff5a1f"}}>
+        {locating ? t.locating : t.useMyLocation}</button>
+      {locMsg && !locating && <p className="muted">{locMsg}</p>}
+      {coords && <p className="muted">{t.locationDetected}: {coords.lat}, {coords.lng} ·{" "}
+        <a href={`https://www.google.com/maps?q=${coords.lat},${coords.lng}`} target="_blank"
+          rel="noopener noreferrer" style={{color:"#ff8a3d",fontWeight:700}}>{t.openInMaps}</a></p>}
       {(["line1", "city", "state", "pinCode"] as const).map((k) =>
         <input key={k} className="input" placeholder={k === "pinCode" ? "PIN code" : k} value={form[k]}
           onChange={e => setForm({ ...form, [k]: e.target.value })} />)}
