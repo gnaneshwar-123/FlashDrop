@@ -72,9 +72,7 @@ export default function Cart() {
       {locMsg && !locating && <p className="muted">{locMsg}</p>}
       {coords && <>
         <MapEmbed lat={coords.lat} lng={coords.lng} height={240} />
-        <p className="muted">{t.locationDetected}: {coords.lat}, {coords.lng} ·{" "}
-          <a href={`https://www.google.com/maps?q=${coords.lat},${coords.lng}`} target="_blank"
-            rel="noopener noreferrer" style={{color:"#ff8a3d",fontWeight:700}}>{t.openInMaps}</a></p>
+        <p className="muted">{t.locationDetected}: {coords.lat}, {coords.lng}</p>
       </>}
       {(["line1", "city", "state", "pinCode"] as const).map((k) =>
         <input key={k} className="input" placeholder={k === "pinCode" ? "PIN code" : k} value={form[k]}
