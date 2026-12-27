@@ -31,10 +31,6 @@ export default function MapPage() {
     <button className="btn" onClick={useMyLocation} disabled={locating} style={{ width: "100%", marginTop: 12 }}>
       {locating ? t.locating : t.useMyLocation}</button>
     {msg && !locating && <p className="muted">{msg}</p>}
-    {coords && <a className="btn2" href={`https://www.google.com/maps?q=${coords.lat},${coords.lng}`}
-      target="_blank" rel="noopener noreferrer"
-      style={{ display: "block", textAlign: "center", marginTop: 10, background: "#2a1608", color: "#ff8a3d", border: "1px solid #ff5a1f", textDecoration: "none" }}>
-      {t.openInMaps}</a>}
     <a href="/cart" style={{ display: "block", textAlign: "center", marginTop: 14, color: "#ff8a3d", fontWeight: 700 }}>🛒 Go to Cart / Checkout</a>
   </main><BottomNav active="" /></>;
 }
